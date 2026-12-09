@@ -1,0 +1,14 @@
+{# Renders a Django form as Bootstrap rows. Usage: {% include 'includes/form_fields.html' with form=form cols=6 %} #}
+{% if form.non_field_errors %}
+  <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+{% endif %}
+<div class="row">
+  {% for field in form %}
+    <div class="col-md-{{ cols|default:6 }} mb-3">
+      <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+      {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+    </div>
+  {% endfor %}
+</div>

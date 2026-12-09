@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+
+        {% if record %}
+        <div class="card p-4 mb-4 border-start border-5 {% if record.prediction_result == 'High Risk' %}border-danger{% else %}border-success{% endif %}">
+            <p class="text-muted mb-1">Result for <strong>{{ profile.full_name }}</strong> &middot; {{ record.disease_label }}</p>
+            <h2 class="{% if record.prediction_result == 'High Risk' %}text-danger{% else %}text-success{% endif %}">{{ record.prediction_result }}</h2>
+            <p class="mb-2">Model score for the predicted class: <strong>{{ record.confidence_score }}%</strong></p>
+            <progress class="prediction-risk-meter mb-3 {% if record.prediction_result == 'High Risk' %}risk-meter-high{% else %}risk-meter-low{% endif %}"
+                      value="{{ record.confidence_score }}" max="100"
+                      aria-label="Model confidence in the predicted class: {{ record.confidence_score }} percent">
+                {{ record.confidence_score }}%
+            </progress>
+            <p class="small text-muted mb-3">This is an educational screening estimate, not a diagnosis. The score is not a clinically calibrated disease probability. Confirm results with a qualified healthcare professional.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'book_appointment' record.id %}" class="btn btn-sm btn-primary"><i class="bi bi-calendar2-plus me-1" aria-hidden="true"></i>Book an Appointment</a>
+                <a href="{% url 'patient_dashboard' %}" class="btn btn-sm btn-outline-primary">View my history</a>
+                <a href="#check-form" class="btn btn-sm btn-outline-secondary">Check again</a>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card p-4" id="check-form">
+            <h3 class="mb-1">{{ title }}</h3>
+            <p class="text-muted">{{ intro }}</p>
+
+            <div class="mb-3 d-flex flex-wrap align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-danger" data-sample="high">Fill sample: high-risk case</button>
+                <button type="button" class="btn btn-sm btn-outline-success" data-sample="low">Fill sample: low-risk case</button>
+                <small class="text-muted">Demo only: sample values from the public training dataset; not real patient advice.</small>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% include 'includes/form_fields.html' with form=form cols=6 %}
+                <button type="submit" class="btn btn-primary w-100">Check risk</button>
+            </form>
+        </div>
+    </div>
+</div>
+{{ samples|json_script:"sample-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const samples = JSON.parse(document.getElementById('sample-data').textContent);
+document.querySelectorAll('[data-sample]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const values = samples[btn.dataset.sample];
+        for (const name in values) {
+            const input = document.getElementById('id_' + name);
+            if (input) input.value = values[name];
+        }
+    });
+});
+</script>
+{% endblock %}

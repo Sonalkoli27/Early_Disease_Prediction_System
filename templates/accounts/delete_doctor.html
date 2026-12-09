@@ -1,0 +1,6 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Delete Doctor{% endblock %}
+{% block page_title %}Delete Doctor{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-6"><div class="card p-4 p-md-5 text-center"><span class="dashboard-section-kicker text-danger">CONFIRM DELETION</span><h1 class="h3">Delete Dr. {{ doctor.full_name }}?</h1><p class="text-muted">This removes the doctor login and profile. Existing appointments may be affected.</p><form method="post" class="d-flex justify-content-center gap-2">{% csrf_token %}<a href="{% url 'manage_doctors' %}" class="btn btn-outline-secondary">Cancel</a><button type="submit" class="btn btn-danger">Delete Doctor</button></form></div></div></div>
+{% endblock %}

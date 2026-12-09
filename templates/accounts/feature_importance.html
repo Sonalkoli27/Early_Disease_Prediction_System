@@ -1,0 +1,34 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Feature Importance{% endblock %}
+{% block page_title %}Feature Importance by Disease{% endblock %}
+{% block content %}
+<p class="text-muted">Permutation importance for the selected model inputs, measured on the held-out test split. This is a model diagnostic, not a causal or medical explanation.</p>
+<div class="row g-3" id="chartContainer"></div>
+{{ feature_data|json_script:"feature-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const data = JSON.parse(document.getElementById('feature-data').textContent);
+const container = document.getElementById('chartContainer');
+const colors = ['#38bdf8', '#0d9488', '#8b5cf6', '#172554'];
+let i = 0;
+for (const disease in data) {
+    const col = document.createElement('div');
+    col.className = 'col-md-6';
+    col.innerHTML = '<div class="card p-4"><h6 class="mb-3"></h6><canvas height="200"></canvas></div>';
+    col.querySelector('h6').textContent = disease;
+    container.appendChild(col);
+
+    const items = data[disease];
+    new Chart(col.querySelector('canvas'), {
+        type: 'bar',
+        data: { labels: items.map(x => x.feature),
+                datasets: [{ label: 'Importance %', data: items.map(x => x.importance),
+                             backgroundColor: colors[i % colors.length], borderRadius: 4 }] },
+        options: { indexAxis: 'y', scales: { x: { beginAtZero: true } }, plugins: { legend: { display: false } } }
+    });
+    i++;
+}
+</script>
+{% endblock %}

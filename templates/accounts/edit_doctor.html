@@ -1,0 +1,6 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Edit Doctor{% endblock %}
+{% block page_title %}Edit Doctor{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-9"><div class="card p-4 p-md-5"><span class="dashboard-section-kicker">DOCTOR PROFILE</span><h1 class="h3 mb-4">Edit Dr. {{ doctor.full_name }}</h1><form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include 'includes/form_fields.html' with form=form cols=6 %}<small class="text-muted d-block mb-3">Leave password blank to keep the existing password.</small><button type="submit" class="btn btn-primary w-100">Save Doctor</button></form></div></div></div>
+{% endblock %}

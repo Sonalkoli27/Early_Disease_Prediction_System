@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Early Disease Prediction and Classification System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    {% load static %}
+    <link href="{% static 'css/app.css' %}" rel="stylesheet">
+</head>
+<body>
+    {% url 'admin_dashboard' as u_dash %}{% url 'predictions' as u_pred %}{% url 'manage_patients' as u_pat %}
+    {% url 'add_user' as u_add %}{% url 'model_performance' as u_perf %}{% url 'feature_importance' as u_feat %}{% url 'manage_doctors' as u_doctors %}{% url 'manage_patients' as u_patients %}
+    <nav class="sidebar" aria-label="Admin navigation">
+        <div class="brand"><span class="brand-mark" aria-hidden="true"><i class="bi bi-heart-pulse-fill"></i></span><span>Early Disease Prediction<br>and Classification</span></div>
+        {% if user.role == 'doctor' %}
+        <a href="{% url 'doctor_dashboard' %}" class="active"><i class="bi bi-calendar2-check" aria-hidden="true"></i> My Appointments</a>
+        {% else %}
+        <a href="{{ u_dash }}" class="{% if request.path == u_dash %}active{% endif %}"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i> Dashboard</a>
+        <a href="{{ u_pred }}" class="{% if request.path == u_pred %}active{% endif %}"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i> Predictions</a>
+        <a href="{{ u_patients }}" class="{% if request.path == u_patients %}active{% endif %}"><i class="bi bi-people" aria-hidden="true"></i> Patients</a>
+        <a href="{{ u_doctors }}" class="{% if request.path == u_doctors %}active{% endif %}"><i class="bi bi-person-heart" aria-hidden="true"></i> Doctors</a>
+        <a href="{{ u_add }}" class="{% if request.path == u_add %}active{% endif %}"><i class="bi bi-person-plus-fill" aria-hidden="true"></i> Add User</a>
+        <a href="{{ u_perf }}" class="{% if request.path == u_perf %}active{% endif %}"><i class="bi bi-bar-chart-line" aria-hidden="true"></i> Model Performance</a>
+        <a href="{{ u_feat }}" class="{% if request.path == u_feat %}active{% endif %}"><i class="bi bi-bullseye" aria-hidden="true"></i> Feature Importance</a>
+        {% endif %}
+        <a href="{% url 'logout' %}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Logout</a>
+    </nav>
+
+    <div class="main-content">
+        <div class="topbar">
+            <h4 class="mb-0">{% block page_title %}Dashboard{% endblock %}</h4>
+            <span class="text-muted"><i class="bi bi-person-circle me-1" aria-hidden="true"></i>{{ user.username }} <span class="text-muted">· {{ user.role }}</span></span>
+        </div>
+        {% include 'includes/messages.html' %}
+        {% block content %}{% endblock %}
+    </div>
+
+    {% if user.is_authenticated %}<a href="{% url 'health_assistant' %}" class="assistant-fab" aria-label="Open AI health assistant" title="AI Health Assistant"><i class="bi bi-stars" aria-hidden="true"></i></a>{% endif %}
+    <style>
+        .assistant-fab{position:fixed;z-index:1050;right:22px;bottom:22px;display:grid;width:58px;height:58px;place-items:center;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:linear-gradient(145deg,#2876b8,#18364f);box-shadow:0 12px 28px rgba(24,54,79,.28);color:#fff;font-size:1.35rem;text-decoration:none;transition:transform .18s ease,box-shadow .18s ease}.assistant-fab:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(24,54,79,.34);color:#fff}@media(max-width:575.98px){.assistant-fab{right:14px;bottom:14px;width:52px;height:52px;font-size:1.2rem}}
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        Chart.defaults.color = '#64748b';
+        Chart.defaults.font.family = 'Inter, "Segoe UI", sans-serif';
+        Chart.defaults.plugins.legend.labels.usePointStyle = true;
+        Chart.defaults.scale.grid.color = '#e2e8f0';
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

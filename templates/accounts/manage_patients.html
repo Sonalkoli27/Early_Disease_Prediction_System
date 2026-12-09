@@ -1,0 +1,39 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Manage Patients{% endblock %}
+{% block page_title %}Manage Patients{% endblock %}
+{% block content %}
+<div class="card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0">{{ patients|length }} patient{{ patients|length|pluralize }}</h6>
+        <a href="{% url 'add_user' %}" class="btn btn-primary btn-sm">+ Add User</a>
+    </div>
+    <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+        <thead><tr><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th><th>Username</th><th>Email</th><th>Predictions</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for p in patients %}
+            <tr>
+                <td>{{ p.full_name }}</td>
+                <td>{{ p.age }}</td>
+                <td>{{ p.gender }}</td>
+                <td>{{ p.phone|default:"-" }}</td>
+                <td>{{ p.user.username }}</td>
+                <td>{{ p.user.email }}</td>
+                <td>{{ p.predictions.count }}</td>
+                <td class="text-nowrap">
+                    <a href="{% url 'edit_patient' p.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                    <form method="post" action="{% url 'delete_patient' p.id %}" class="d-inline"
+                          onsubmit="return confirm('Delete {{ p.full_name|escapejs }} and all their predictions?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="8" class="text-center text-muted py-4">No patients yet. Patients can register themselves, or you can add one.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</div>
+{% endblock %}

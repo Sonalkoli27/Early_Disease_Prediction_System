@@ -1,0 +1,79 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Model Performance{% endblock %}
+{% block page_title %}Model Performance and Classification Report{% endblock %}
+{% block content %}
+<p class="text-muted">Results measured on the 20% test split during model training. Each compact-input model was trained and evaluated on a stratified 20% hold-out test split. Metrics are specific to this dataset and feature subset; they are not clinical validation.</p>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6"><div class="card p-4"><h6 class="mb-3">1. Accuracy, Precision, Recall and F1 by disease</h6><canvas id="perfChart" height="230"></canvas></div></div>
+    <div class="col-md-6"><div class="card p-4"><h6 class="mb-3">2. Metric profile (radar)</h6><canvas id="radarChart" height="230"></canvas></div></div>
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-md-6"><div class="card p-4"><h6 class="mb-3">3. ROC-AUC comparison</h6><canvas id="rocChart" height="230"></canvas></div></div>
+    <div class="col-md-6"><div class="card p-4"><h6 class="mb-3">4. Accuracy ranking</h6><canvas id="rankChart" height="230"></canvas></div></div>
+</div>
+<div class="row g-3 mb-3">
+    <div class="col-md-6"><div class="card p-4"><h6 class="mb-3">5. Training dataset size</h6><canvas id="sizeChart" height="230"></canvas></div></div>
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h6 class="mb-3">Best model per disease</h6>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Disease</th><th>Model</th><th>Accuracy</th><th>F1</th><th>ROC-AUC</th></tr></thead>
+                <tbody>
+                {% for r in model_results %}
+                    <tr><td>{{ r.disease }}</td><td>{{ r.model }}</td><td>{{ r.accuracy }}%</td><td>{{ r.f1 }}%</td><td>{{ r.roc_auc }}%</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{{ model_results|json_script:"results-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const rows = JSON.parse(document.getElementById('results-data').textContent);
+const labels = rows.map(r => r.disease);
+const col = key => rows.map(r => r[key]);
+const palette = ['#38bdf8', '#0d9488', '#0891b2', '#db2777'];
+const fills = ['rgba(56,189,248,0.2)', 'rgba(13,148,136,0.2)', 'rgba(8,145,178,0.2)', 'rgba(219,39,119,0.2)'];
+
+new Chart(document.getElementById('perfChart'), {
+    type: 'bar',
+    data: { labels, datasets: [
+        { label: 'Accuracy', data: col('accuracy'), backgroundColor: palette[0] },
+        { label: 'Precision', data: col('precision'), backgroundColor: palette[1] },
+        { label: 'Recall', data: col('recall'), backgroundColor: palette[2] },
+        { label: 'F1-Score', data: col('f1'), backgroundColor: palette[3] } ] },
+    options: { scales: { y: { beginAtZero: true, max: 100 } }, plugins: { legend: { position: 'bottom' } } }
+});
+
+new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: { labels: ['Accuracy', 'Precision', 'Recall', 'F1-Score'],
+            datasets: rows.map((r, i) => ({ label: r.disease, data: [r.accuracy, r.precision, r.recall, r.f1],
+                                            backgroundColor: fills[i], borderColor: palette[i], fill: true })) },
+    options: { scales: { r: { beginAtZero: true, max: 100 } }, plugins: { legend: { position: 'bottom' } } }
+});
+
+new Chart(document.getElementById('rocChart'), {
+    type: 'line',
+    data: { labels, datasets: [{ label: 'ROC-AUC', data: col('roc_auc'), borderColor: '#38bdf8',
+                                 backgroundColor: 'rgba(56,189,248,0.12)', fill: true, tension: 0.3 }] },
+    options: { scales: { y: { min: 50, max: 100 } }, plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('rankChart'), {
+    type: 'bar',
+    data: { labels, datasets: [{ label: 'Accuracy %', data: col('accuracy'), backgroundColor: '#0d9488', borderRadius: 6 }] },
+    options: { indexAxis: 'y', scales: { x: { beginAtZero: true, max: 100 } }, plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('sizeChart'), {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: col('dataset_size'), backgroundColor: palette }] },
+    options: { plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

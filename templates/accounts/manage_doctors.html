@@ -1,0 +1,11 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Manage Doctors{% endblock %}
+{% block page_title %}Doctors{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4"><div><span class="dashboard-section-kicker">SPECIALISTS</span><h1 class="h3 mb-0">Medical doctors</h1></div><a href="{% url 'add_user' %}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Add User</a></div>
+<div class="row g-3">
+{% for doctor in doctors %}
+<div class="col-md-6 col-xl-4"><article class="card p-4 h-100"><div class="d-flex align-items-center gap-3"><div class="rounded-circle overflow-hidden d-grid place-items-center bg-light text-primary flex-shrink-0" style="width:64px;height:64px;font-size:1.25rem;font-weight:800">{% if doctor.photo %}<img src="{{ doctor.photo.url }}" alt="Dr. {{ doctor.full_name }}" style="width:100%;height:100%;object-fit:cover">{% else %}{{ doctor.full_name|slice:'1'|upper }}{% endif %}</div><div><h2 class="h5 mb-1">Dr. {{ doctor.full_name }}</h2><p class="text-primary mb-1 small fw-bold">{{ doctor.specialty }}</p><p class="text-muted small mb-2">{{ doctor.qualification|default:'Medical Specialist' }} · {{ doctor.experience_years }} years</p><div class="d-flex gap-2"><a href="{% url 'edit_doctor' doctor.id %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil me-1"></i>Edit</a><a href="{% url 'delete_doctor' doctor.id %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete</a></div></div></div></article></div>
+{% empty %}<div class="col-12"><div class="card p-4 text-center text-muted">No doctors added yet.</div></div>{% endfor %}
+</div>
+{% endblock %}

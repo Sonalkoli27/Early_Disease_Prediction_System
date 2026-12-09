@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% block title %}Login - Early Disease Prediction and Classification System{% endblock %}
+{% block content %}
+<style>
+    .login-layout {
+        display: grid;
+        grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+        max-width: 1080px;
+        min-height: 590px;
+        margin: 0 auto;
+        overflow: hidden;
+        border: 1px solid #d8e5ee;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 18px 45px rgba(24, 54, 79, .16);
+    }
+    .login-form-panel {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: clamp(32px, 6vw, 68px);
+    }
+    .login-kicker {
+        margin: 0 0 10px;
+        color: #2876b8;
+        font-size: .76rem;
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+    .login-heading {
+        margin: 0 0 8px;
+        color: #18364f;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: clamp(2rem, 4vw, 2.65rem);
+        font-weight: 600;
+    }
+    .login-description { margin: 0 0 26px; color: #64798a; }
+    .login-form-panel .form-control {
+        min-height: 50px;
+        border-color: #d8e5ee;
+        border-radius: 7px;
+    }
+    .login-form-panel .form-control:focus {
+        border-color: #2876b8;
+        box-shadow: 0 0 0 3px rgba(40, 118, 184, .14);
+    }
+    .login-password-group .form-control { border-radius: 7px 0 0 7px; }
+    .login-password-toggle { border-color: #d8e5ee; border-radius: 0 7px 7px 0; }
+    .login-submit {
+        min-height: 50px;
+        margin-top: 8px;
+        border: 0;
+        border-radius: 7px;
+        background: #d9654f;
+        font-weight: 700;
+        box-shadow: 0 8px 18px rgba(217, 101, 79, .18);
+    }
+    .login-submit:hover, .login-submit:focus {
+        border: 0;
+        background: #bd4d3c;
+        box-shadow: 0 10px 22px rgba(189, 77, 60, .24);
+    }
+    .login-links {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 20px;
+        font-size: .88rem;
+    }
+    .login-links a { color: #2876b8; font-weight: 700; text-decoration: none; }
+    .login-links a:hover { color: #18364f; text-decoration: underline; }
+    .login-image-panel {
+        position: relative;
+        min-height: 590px;
+        overflow: hidden;
+        background: linear-gradient(145deg, #18364f 0%, #2876b8 55%, #d9654f 145%);
+    }
+    .login-image-panel img {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        inset: 0;
+    }
+    .login-image-panel::after {
+        position: absolute;
+        content: '';
+        background: linear-gradient(180deg, rgba(24, 54, 79, .02) 30%, rgba(24, 54, 79, .82) 100%);
+        inset: 0;
+    }
+    .login-image-caption {
+        position: absolute;
+        z-index: 2;
+        right: 36px;
+        bottom: 36px;
+        left: 36px;
+        color: #fff;
+    }
+    .login-image-caption p {
+        max-width: 390px;
+        margin: 0;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: clamp(1.5rem, 3vw, 2.1rem);
+        line-height: 1.2;
+    }
+    @media (max-width: 767.98px) {
+        .login-layout { grid-template-columns: 1fr; min-height: 0; }
+        .login-image-panel { grid-row: 1; min-height: 220px; }
+        .login-form-panel { grid-row: 2; padding: 30px 24px; }
+        .login-image-caption { right: 24px; bottom: 24px; left: 24px; }
+        .login-links { flex-direction: column; gap: 8px; }
+    }
+</style>
+
+<main class="login-layout">
+    <section class="login-form-panel" aria-labelledby="login-heading">
+        <p class="login-kicker">Early Disease Prediction</p>
+        <h1 id="login-heading" class="login-heading">Welcome back</h1>
+        <p class="login-description">Sign in to continue to your health dashboard.</p>
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>{% endif %}
+        <form method="post" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            <div class="mb-3">
+                <label for="{{ form.username.id_for_label }}" class="form-label">Username or email</label>
+                {{ form.username }}
+            </div>
+            <div class="mb-3">
+                <label for="{{ form.password.id_for_label }}" class="form-label">Password</label>
+                <div class="input-group login-password-group">
+                    {{ form.password }}
+                    <button id="password-visibility-toggle" class="btn btn-outline-secondary login-password-toggle"
+                            type="button" aria-label="Show password" aria-pressed="false">
+                        <i class="bi bi-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary login-submit w-100">Sign in</button>
+        </form>
+        <div class="login-links">
+            <a href="{% url 'register' %}">Create an account</a>
+            <a href="{% url 'password_reset' %}">Forgot password?</a>
+        </div>
+    </section>
+    <aside class="login-image-panel" aria-label="Healthcare team">
+        <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Healthcare professionals reviewing patient information together" onerror="this.style.display='none'">
+        <div class="login-image-caption">
+            <p>Better insights can help you take the next step in your care.</p>
+        </div>
+    </aside>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const passwordInput = document.getElementById('{{ form.password.id_for_label }}');
+const passwordToggle = document.getElementById('password-visibility-toggle');
+
+passwordToggle.addEventListener('click', () => {
+    const showPassword = passwordInput.type === 'password';
+    passwordInput.type = showPassword ? 'text' : 'password';
+    passwordToggle.setAttribute('aria-pressed', String(showPassword));
+    passwordToggle.setAttribute('aria-label', showPassword ? 'Hide password' : 'Show password');
+    passwordToggle.querySelector('i').className = showPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+});
+</script>
+{% endblock %}

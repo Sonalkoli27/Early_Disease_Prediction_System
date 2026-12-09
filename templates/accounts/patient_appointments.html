@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}My Appointments{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div><span class="dashboard-section-kicker">APPOINTMENTS</span><h1 class="h3 mb-0">My appointments</h1></div>
+  <a href="{% url 'patient_dashboard' %}" class="btn btn-outline-primary">Dashboard</a>
+</div>
+<div class="row g-3">
+  {% for appointment in appointments %}
+  <div class="col-md-6"><div class="card p-4"><div class="d-flex justify-content-between"><h2 class="h5 mb-1">Dr. {{ appointment.doctor.full_name }}</h2><span class="badge {% if appointment.status == 'confirmed' %}bg-success{% elif appointment.status == 'cancelled' %}bg-danger{% elif appointment.status == 'completed' %}bg-secondary{% else %}bg-primary{% endif %}">{{ appointment.status|title }}</span></div><p class="text-muted mb-2">{{ appointment.doctor.specialty }}</p><p class="mb-1"><strong>{{ appointment.appointment_date|date:'d M Y' }}</strong> at {{ appointment.appointment_time|time:'h:i A' }}</p><p class="text-muted small mb-0">{{ appointment.reason }}</p></div></div>
+  {% empty %}<div class="col-12"><div class="card p-4 text-center text-muted">No appointments booked yet.</div></div>{% endfor %}
+</div>
+{% endblock %}

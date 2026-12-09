@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard{% endblock %}
+{% block content %}
+<div class="patient-dashboard">
+    <section class="dashboard-welcome mb-4" aria-labelledby="patient-welcome-heading">
+        <div class="dashboard-welcome-copy">
+            <span class="dashboard-eyebrow"><i class="bi bi-heart-pulse" aria-hidden="true"></i> YOUR SCREENING DASHBOARD</span>
+            <h1 id="patient-welcome-heading">Welcome, {{ profile.full_name }}</h1>
+            <p>Review your screening history or choose a health check to get started.</p>
+            <div class="patient-profile-meta" aria-label="Your profile details">
+                <span><i class="bi bi-calendar3" aria-hidden="true"></i> Age {{ profile.age }}</span>
+                <span><i class="bi bi-person" aria-hidden="true"></i> {{ profile.gender }}</span>
+                {% if profile.phone %}<span><i class="bi bi-telephone" aria-hidden="true"></i> {{ profile.phone }}</span>{% endif %}
+            </div>
+        </div>
+        <div class="dashboard-welcome-action">
+            <span class="dashboard-welcome-icon" aria-hidden="true"><i class="bi bi-activity"></i></span>
+            <a href="#screenings" class="btn btn-light">Choose a screening <i class="bi bi-arrow-down ms-1" aria-hidden="true"></i></a>
+            <div class="patient-total-summary"><strong>{{ total }}</strong><span>prediction{{ total|pluralize }} so far</span></div>
+        </div>
+    </section>
+
+    <section class="mb-4" id="screenings" aria-labelledby="screening-heading">
+        <div class="patient-section-heading">
+            <div>
+                <span class="dashboard-section-kicker">AVAILABLE SCREENINGS</span>
+                <h2 id="screening-heading">Choose a screening</h2>
+                <p>Select a check to enter the available measurements.</p>
+            </div>
+        </div>
+        <div class="patient-screening-grid">
+            <div class="col-sm-6 col-xl-3">
+                <a class="test-tile" href="{% url 'diabetes_form' %}">
+                    <div class="card patient-screening-card h-100">
+                        <div class="patient-test-icon test-icon-diabetes"><i class="bi bi-droplet-half" aria-hidden="true"></i></div>
+                        <strong>Diabetes</strong>
+                        <small class="text-muted">5 selected inputs</small>
+                        <span class="patient-test-link">Start check <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <a class="test-tile" href="{% url 'heart_form' %}">
+                    <div class="card patient-screening-card h-100">
+                        <div class="patient-test-icon test-icon-heart"><i class="bi bi-heart-pulse" aria-hidden="true"></i></div>
+                        <strong>Heart disease</strong>
+                        <small class="text-muted">7 selected inputs</small>
+                        <span class="patient-test-link">Start check <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <a class="test-tile" href="{% url 'kidney_form' %}">
+                    <div class="card patient-screening-card h-100">
+                        <div class="patient-test-icon test-icon-kidney"><i class="bi bi-droplet-fill" aria-hidden="true"></i></div>
+                        <strong>Kidney disease</strong>
+                        <small class="text-muted">7 clinical measures</small>
+                        <span class="patient-test-link">Start check <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <a class="test-tile" href="{% url 'breast_cancer_form' %}">
+                    <div class="card patient-screening-card h-100">
+                        <div class="patient-test-icon test-icon-cancer"><i class="bi bi-ribbon" aria-hidden="true"></i></div>
+                        <strong>Breast cancer</strong>
+                        <small class="text-muted">6 biopsy measures</small>
+                        <span class="patient-test-link">Start check <i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="card dashboard-panel dashboard-recent" aria-labelledby="patient-history-heading">
+        <div class="dashboard-table-heading">
+            <div>
+                <span class="dashboard-section-kicker">YOUR SCREENING HISTORY</span>
+                <h2 id="patient-history-heading">Recent predictions</h2>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Disease</th><th>Result</th><th>Model score</th><th>Date</th><th>Report</th></tr></thead>
+                <tbody>
+                {% for p in predictions %}
+                    <tr>
+                        <td><span class="dashboard-patient"><span class="dashboard-patient-avatar" aria-hidden="true"><i class="bi bi-clipboard2-pulse"></i></span>{{ p.disease_label }}</span></td>
+                        <td>{% if p.prediction_result == 'High Risk' %}<span class="badge bg-danger"><i class="bi bi-exclamation-circle-fill me-1" aria-hidden="true"></i>High Risk</span>{% else %}<span class="badge bg-success"><i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>Low Risk</span>{% endif %}</td>
+                        <td><span class="dashboard-confidence">{{ p.confidence_score }}%</span></td>
+                        <td>{{ p.created_at|date:"d M Y, h:i A" }}</td>
+                        <td><div class="d-flex gap-1"><a href="{% url 'prediction_pdf' p.id %}" class="btn btn-sm btn-outline-primary" aria-label="Download PDF for {{ p.disease_label }} prediction"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>PDF</a><a href="{% url 'book_appointment' p.id %}" class="btn btn-sm btn-primary">Book</a></div></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-4">No predictions yet. Choose a screening above to get started.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Health Information Assistant{% endblock %}
+{% block content %}
+<section class="assistant-page" aria-labelledby="assistant-heading">
+    <div class="assistant-heading">
+        <span class="dashboard-section-kicker">PATIENT SUPPORT</span>
+        <h1 id="assistant-heading">Health Information Assistant</h1>
+        <p>Ask about the screenings, required measurements, result scores or chat privacy.</p>
+    </div>
+
+    <div class="assistant-disclaimer" role="note">
+        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+        <span>This educational assistant cannot diagnose or recommend treatment. Do not enter personal or sensitive health information.</span>
+    </div>
+
+    <section class="assistant-chat card" aria-label="Chat with the health information assistant">
+        <div class="assistant-messages" id="assistant-messages" aria-live="polite" aria-relevant="additions">
+            <div class="assistant-message assistant-message-bot">
+                <span class="assistant-message-label">Assistant</span>
+                <p>Hello! I can explain the screenings and how to understand their results. What would you like to know?</p>
+            </div>
+        </div>
+        <div class="assistant-prompts" aria-label="Suggested questions">
+            <button type="button" class="btn btn-sm btn-outline-primary" data-question="What measurements are used for diabetes?">Diabetes inputs</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-question="What does the model score mean?">Understand my score</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-question="Are my messages stored?">Chat privacy</button>
+        </div>
+        <form class="assistant-form" id="assistant-form" method="post" action="{% url 'health_assistant_reply' %}">
+            {% csrf_token %}
+            <label class="visually-hidden" for="assistant-question">Your question</label>
+            <input id="assistant-question" name="message" type="text" maxlength="500" required
+                   autocomplete="off" placeholder="Type a question (up to 500 characters)">
+            <button class="btn btn-primary" id="assistant-send" type="submit">
+                <i class="bi bi-send-fill me-1" aria-hidden="true"></i>Send
+            </button>
+        </form>
+        <p class="assistant-status text-muted small mb-0" id="assistant-status" role="status"></p>
+    </section>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (() => {
+        const form = document.getElementById('assistant-form');
+        const input = document.getElementById('assistant-question');
+        const messages = document.getElementById('assistant-messages');
+        const status = document.getElementById('assistant-status');
+        const sendButton = document.getElementById('assistant-send');
+
+        function addMessage(text, sender) {
+            const message = document.createElement('div');
+            message.className = `assistant-message assistant-message-${sender}`;
+            const label = document.createElement('span');
+            label.className = 'assistant-message-label';
+            label.textContent = sender === 'user' ? 'You' : 'Assistant';
+            const body = document.createElement('p');
+            body.textContent = text;
+            message.append(label, body);
+            messages.appendChild(message);
+            message.scrollIntoView({ block: 'nearest' });
+        }
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const question = input.value.trim();
+            if (!question) {
+                input.focus();
+                return;
+            }
+
+            const formData = new FormData(form);
+            addMessage(question, 'user');
+            input.value = '';
+            input.disabled = true;
+            sendButton.disabled = true;
+            status.textContent = 'Assistant is responding...';
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || 'The assistant could not process that question.');
+                }
+                addMessage(data.reply, 'bot');
+                status.textContent = '';
+            } catch (error) {
+                status.textContent = error.message || 'The assistant could not respond. Please try again.';
+            } finally {
+                input.disabled = false;
+                sendButton.disabled = false;
+                input.focus();
+            }
+        });
+
+        document.querySelectorAll('[data-question]').forEach((button) => {
+            button.addEventListener('click', () => {
+                input.value = button.dataset.question;
+                form.requestSubmit();
+            });
+        });
+    })();
+</script>
+{% endblock %}

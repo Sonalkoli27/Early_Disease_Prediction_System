@@ -1,0 +1,127 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Dashboard overview{% endblock %}
+{% block content %}
+<section class="dashboard-welcome mb-4" aria-labelledby="welcome-heading">
+    <div class="dashboard-welcome-copy">
+        <span class="dashboard-eyebrow"><i class="bi bi-activity" aria-hidden="true"></i> LIVE HEALTH OVERVIEW</span>
+        <h1 id="welcome-heading">Welcome back, {{ user.username }}</h1>
+        <p>Here’s a clear view of patient activity and screening results across your system.</p>
+    </div>
+    <div class="dashboard-welcome-action">
+        <span class="dashboard-welcome-icon" aria-hidden="true"><i class="bi bi-heart-pulse"></i></span>
+        <a href="{% url 'predictions' %}" class="btn btn-light">Explore predictions <i class="bi bi-arrow-up-right ms-1" aria-hidden="true"></i></a>
+    </div>
+</section>
+
+<section class="row g-3 mb-4 dashboard-metrics" aria-label="Dashboard statistics">
+    <div class="col-sm-6 col-xl-3">
+        <article class="card dashboard-stat-card h-100">
+            <div class="dashboard-stat-top"><span class="dashboard-stat-icon stat-icon-navy"><i class="bi bi-people-fill" aria-hidden="true"></i></span><span class="dashboard-stat-label">Total patients</span></div>
+            <div class="dashboard-stat-value">{{ total_patients }}</div>
+            <div class="dashboard-stat-foot">Registered patient accounts</div>
+        </article>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <article class="card dashboard-stat-card h-100">
+            <div class="dashboard-stat-top"><span class="dashboard-stat-icon stat-icon-sky"><i class="bi bi-clipboard2-pulse-fill" aria-hidden="true"></i></span><span class="dashboard-stat-label">Total predictions</span></div>
+            <div class="dashboard-stat-value">{{ total_predictions }}</div>
+            <div class="dashboard-stat-foot">Screening records captured</div>
+        </article>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <article class="card dashboard-stat-card h-100">
+            <div class="dashboard-stat-top"><span class="dashboard-stat-icon stat-icon-risk"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i></span><span class="dashboard-stat-label">High risk</span></div>
+            <div class="dashboard-stat-value text-danger">{{ high_risk_count }}</div>
+            <div class="dashboard-stat-foot">Results to review with care</div>
+        </article>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <article class="card dashboard-stat-card h-100">
+            <div class="dashboard-stat-top"><span class="dashboard-stat-icon stat-icon-teal"><i class="bi bi-shield-check" aria-hidden="true"></i></span><span class="dashboard-stat-label">Low risk</span></div>
+            <div class="dashboard-stat-value text-success">{{ low_risk_count }}</div>
+            <div class="dashboard-stat-foot">Lower-risk screening results</div>
+        </article>
+    </div>
+</section>
+
+<section class="row g-3 mb-4 dashboard-charts" aria-label="Prediction analytics">
+    <div class="col-lg-4">
+        <article class="card dashboard-panel h-100">
+            <div class="dashboard-panel-heading"><span class="dashboard-panel-icon"><i class="bi bi-pie-chart-fill" aria-hidden="true"></i></span><div><h2>Risk distribution</h2><p>All recorded predictions</p></div></div>
+            <div class="dashboard-chart dashboard-chart-donut"><canvas id="riskChart" role="img" aria-label="Doughnut chart of high-risk and low-risk predictions"></canvas></div>
+        </article>
+    </div>
+    <div class="col-lg-8">
+        <article class="card dashboard-panel h-100">
+            <div class="dashboard-panel-heading"><span class="dashboard-panel-icon"><i class="bi bi-bar-chart-fill" aria-hidden="true"></i></span><div><h2>Risk by disease</h2><p>High- and low-risk results by screening type</p></div></div>
+            <div class="dashboard-chart"><canvas id="stackedChart" role="img" aria-label="Stacked bar chart of risk results by disease"></canvas></div>
+        </article>
+    </div>
+    <div class="col-12">
+        <article class="card dashboard-panel">
+            <div class="dashboard-panel-heading"><span class="dashboard-panel-icon"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></span><div><h2>Screenings over time</h2><p>Daily prediction activity</p></div></div>
+            <div class="dashboard-chart dashboard-chart-timeline"><canvas id="timeChart" role="img" aria-label="Line chart of daily prediction activity"></canvas></div>
+        </article>
+    </div>
+</section>
+
+<section class="card dashboard-panel dashboard-recent">
+    <div class="dashboard-table-heading">
+        <div><span class="dashboard-section-kicker">LATEST ACTIVITY</span><h2>Recent predictions</h2></div>
+        <a href="{% url 'predictions' %}" class="btn btn-sm btn-outline-primary">View all <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Patient</th><th>Disease</th><th>Result</th><th>Confidence</th></tr></thead>
+            <tbody>
+            {% for p in recent_predictions %}
+                <tr>
+                    <td><span class="dashboard-patient"><span class="dashboard-patient-avatar" aria-hidden="true"><i class="bi bi-person-fill"></i></span>{{ p.patient.full_name }}</span></td>
+                    <td>{{ p.disease_label }}</td>
+                    <td>{% if p.prediction_result == 'High Risk' %}<span class="badge bg-danger"><i class="bi bi-exclamation-circle-fill me-1" aria-hidden="true"></i>High Risk</span>{% else %}<span class="badge bg-success"><i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>Low Risk</span>{% endif %}</td>
+                    <td><span class="dashboard-confidence">{{ p.confidence_score }}%</span></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="text-center text-muted py-4">No predictions yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{{ chart_data|json_script:"chart-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const d = JSON.parse(document.getElementById('chart-data').textContent);
+const sum = a => a.reduce((x, y) => x + y, 0);
+
+new Chart(document.getElementById('riskChart'), {
+    type: 'doughnut',
+    data: { labels: ['High Risk', 'Low Risk'],
+            datasets: [{ data: [sum(d.disease_high), sum(d.disease_low)], backgroundColor: ['#f87171', '#0d9488'], borderWidth: 0, hoverOffset: 8 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { position: 'bottom', labels: { padding: 18 } } } }
+});
+
+new Chart(document.getElementById('stackedChart'), {
+    type: 'bar',
+    data: { labels: d.disease_labels, datasets: [
+        { label: 'High Risk', data: d.disease_high, backgroundColor: '#f87171', borderRadius: 5 },
+        { label: 'Low Risk', data: d.disease_low, backgroundColor: '#0d9488', borderRadius: 5 } ] },
+    options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 }, border: { display: false } } },
+               plugins: { legend: { position: 'bottom' } } }
+});
+
+new Chart(document.getElementById('timeChart'), {
+    type: 'line',
+    data: { labels: d.date_labels, datasets: [{ label: 'Predictions', data: d.date_counts,
+            borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.12)', fill: true, tension: 0.35,
+            pointBackgroundColor: '#fff', pointBorderColor: '#0d9488', pointBorderWidth: 2, pointRadius: 4, pointHoverRadius: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { intersect: false, mode: 'index' },
+        scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { stepSize: 1 }, border: { display: false } } },
+        plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}

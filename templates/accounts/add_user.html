@@ -1,0 +1,39 @@
+{% extends 'base_sidebar.html' %}
+{% block title %}Add User{% endblock %}
+{% block page_title %}Add User{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="card p-4 p-md-5">
+      <span class="dashboard-section-kicker">USER MANAGEMENT</span>
+      <h1 class="h3 mb-2">Add a patient or doctor</h1>
+      <p class="text-muted mb-4">Choose the account role, then complete only the fields shown for that role.</p>
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% include 'includes/form_fields.html' with form=form cols=6 %}
+        <button type="submit" class="btn btn-primary w-100">Create User</button>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  const role = document.querySelector('#id_role');
+  const patientFields = ['#id_age', '#id_gender'];
+  const doctorFields = ['#id_specialty', '#id_qualification', '#id_experience_years', '#id_photo'];
+  function updateFields() {
+    const doctor = role && role.value === 'doctor';
+    [...patientFields, ...doctorFields].forEach(selector => {
+      const field = document.querySelector(selector);
+      if (!field) return;
+      const wrapper = field.closest('.mb-3') || field.parentElement;
+      wrapper.style.display = (doctor ? doctorFields : patientFields).includes(selector) ? '' : 'none';
+    });
+  }
+  if (role) {
+    role.addEventListener('change', updateFields);
+    updateFields();
+  }
+})();
+</script>
+{% endblock %}

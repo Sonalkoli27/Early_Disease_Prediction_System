@@ -1,0 +1,146 @@
+{
+  "diabetes": {
+    "model": "Random Forest",
+    "accuracy": 74.68,
+    "precision": 62.71,
+    "recall": 68.52,
+    "f1": 65.49,
+    "roc_auc": 82.13,
+    "dataset_size": 768,
+    "features": [
+      {
+        "feature": "glucose",
+        "importance": 10.94
+      },
+      {
+        "feature": "bmi",
+        "importance": 5.45
+      },
+      {
+        "feature": "age",
+        "importance": 1.2
+      },
+      {
+        "feature": "blood_pressure",
+        "importance": 0.0
+      },
+      {
+        "feature": "pregnancies",
+        "importance": 0.48
+      }
+    ]
+  },
+  "heart": {
+    "model": "Logistic Regression",
+    "accuracy": 73.77,
+    "precision": 73.08,
+    "recall": 67.86,
+    "f1": 70.37,
+    "roc_auc": 83.12,
+    "dataset_size": 302,
+    "features": [
+      {
+        "feature": "age",
+        "importance": 0.0
+      },
+      {
+        "feature": "cp",
+        "importance": 1.43
+      },
+      {
+        "feature": "trestbps",
+        "importance": 0.0
+      },
+      {
+        "feature": "chol",
+        "importance": 0.0
+      },
+      {
+        "feature": "thalach",
+        "importance": 0.0
+      },
+      {
+        "feature": "exang",
+        "importance": 0.0
+      },
+      {
+        "feature": "oldpeak",
+        "importance": 1.21
+      }
+    ]
+  },
+  "kidney": {
+    "model": "Logistic Regression",
+    "accuracy": 68.07,
+    "precision": 96.28,
+    "recall": 67.87,
+    "f1": 79.62,
+    "roc_auc": 76.13,
+    "dataset_size": 1659,
+    "features": [
+      {
+        "feature": "age",
+        "importance": 0.0
+      },
+      {
+        "feature": "systolic_bp",
+        "importance": 0.09
+      },
+      {
+        "feature": "diastolic_bp",
+        "importance": 0.0
+      },
+      {
+        "feature": "serum_creatinine",
+        "importance": 0.92
+      },
+      {
+        "feature": "bun",
+        "importance": 0.0
+      },
+      {
+        "feature": "gfr",
+        "importance": 0.0
+      },
+      {
+        "feature": "hemoglobin",
+        "importance": 0.0
+      }
+    ]
+  },
+  "breast_cancer": {
+    "model": "Support Vector Machine",
+    "accuracy": 94.74,
+    "precision": 90.91,
+    "recall": 95.24,
+    "f1": 93.02,
+    "roc_auc": 98.97,
+    "dataset_size": 569,
+    "features": [
+      {
+        "feature": "radius_mean",
+        "importance": 0.06
+      },
+      {
+        "feature": "texture_mean",
+        "importance": 7.6
+      },
+      {
+        "feature": "perimeter_mean",
+        "importance": 0.07
+      },
+      {
+        "feature": "area_mean",
+        "importance": 0.27
+      },
+      {
+        "feature": "concavity_mean",
+        "importance": 2.39
+      },
+      {
+        "feature": "concave_points_mean",
+        "importance": 14.29
+      }
+    ]
+  }
+}
